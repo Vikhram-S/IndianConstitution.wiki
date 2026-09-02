@@ -1,103 +1,69 @@
-# Welcome to the IndianConstitution Wiki! 🎉
+# Getting Started
 
-The **IndianConstitution** Python library provides easy access to the various aspects of the Indian Constitution in a structured and simplified manner. Whether you are a student, researcher, or legal enthusiast, this package is designed to help you navigate constitutional data effortlessly.
+This Wiki covers setup and fundamental concepts of the `indianconstitution` library.
 
----
+## Requirements
 
-## 📥 Installation
+- **Python**: 3.8, 3.9, 3.10, 3.11, 3.12, 3.13, 3.14
+- **Dependencies**: `pydantic >= 2.0`, `typer >= 0.9`, `rich >= 13.0`
 
-To install the package, simply run:
+## Installation Options
 
+### 1. Core Package
+Minimal installation with zero external data-science heavy dependencies:
 ```bash
-pip install IndianConstitution
+pip install indianconstitution
 ```
 
-
----
-
-📚 Documentation
-
-Explore the official documentation for detailed insights:
-
-PyPI:[IndianConstitution on pypi](https://pypi.org/project/IndianConstitution/)
-
-GitHub Repository: [Indian Constitution On Github](https://github.com/Vikhram-S/IndianConstitution)
-
-
----
-
-🚀 Features
-
-Direct access to the Indian Constitution's articles, schedules, and amendments.
-
-Simplified data extraction and processing.
-
-User-friendly API for legal and educational purposes.
-
-Open-source and customizable.
-
-
-
----
-
-📖 Usage
-
-Here's a quick example to get you started:
-
-from IndianConstitution import constitution
-
-Fetch details of Article 21
-```
-article_21 = constitution.get_article(21)
-print(article_21)
+### 2. Data Science Extra
+Includes `pandas`, `networkx`, and `scipy` for graph analysis and tabular workflows:
+```bash
+pip install "indianconstitution[data]"
 ```
 
----
+### 3. AI / Semantic Search Extra
+Includes `sentence-transformers` and `torch` for vector embeddings:
+```bash
+pip install "indianconstitution[ai]"
+```
 
-🤝 Contributing
+## Basic Operations
 
-We welcome contributions! Feel free to fork the repository, open issues, and submit pull requests to enhance the project.
+### Accessing Articles
 
-Steps to contribute:
+```python
+from indianconstitution import get_article, get_constitution
 
-1. Fork the repository.
+# Fetch single article
+art = get_article("14")
+print(art.title)    # Equality before law
+print(art.content)  # Full article text
+print(art.part)     # 3 (Part III - Fundamental Rights)
 
+# Access full Constitution instance
+ic = get_constitution()
+print(f"Total articles loaded: {len(ic)}")
+print(f"Preamble: {ic.preamble[:150]}...")
+```
 
-2. Create a new branch (feature/your-feature).
+### Keyword Search
 
+```python
+from indianconstitution import search
 
-3. Commit your changes.
+# Sub-millisecond inverted-index search
+matches = search("freedom of speech", limit=5)
+for m in matches:
+    print(f"Art. {m.number}: {m.title}")
+```
 
+### Multi-Format Data Export
 
-4. Push the branch and submit a pull request.
+```python
+from indianconstitution import get_constitution
 
-
-
-
----
-
-📬 Support
-
-If you encounter any issues or have questions, reach out via:
-
-GitHub Issues: Submit an Issue
-
-Email: vikhrams@saveetha.ac.in
-
-
-
----
-
-🎉 A Tribute to the Indian Constitution
-
-On the occasion of the 76th Republic Day, this library serves as a small tribute to our Constitution, aiming to spread constitutional literacy and help individuals understand their rights and duties in a more accessible way.
-
-
----
-
-Thank you for your support and interest in IndianConstitution! 🚀
-
-#IndianConstitution #OpenSource #LegalTech #ConstitutionalLiteracy #Python
-
-
-
+ic = get_constitution()
+ic.export("json", "constitution.json")
+ic.export("csv", "constitution.csv")
+ic.export("markdown", "constitution.md")
+```
